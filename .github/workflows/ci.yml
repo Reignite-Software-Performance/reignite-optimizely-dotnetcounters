@@ -16,6 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        if: matrix.config == 'net6.0'
+        with:
+          node-version: '20'
+
+      - name: Release scripts tests and packaging metadata check
+        if: matrix.config == 'net6.0'
+        run: |
+          node --test test-scripts/
+          node scripts/check-packaging-metadata.mjs
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
