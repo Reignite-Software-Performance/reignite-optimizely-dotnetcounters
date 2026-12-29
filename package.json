@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test "test-scripts/**/*.test.mjs"",
+    "test": "node --test \"test-scripts/**/*.test.mjs\"",
     "check:packaging": "node scripts/check-packaging-metadata.mjs"
   }
 }
