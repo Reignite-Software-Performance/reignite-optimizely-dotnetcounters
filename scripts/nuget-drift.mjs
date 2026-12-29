@@ -10,6 +10,13 @@ function versionSetAt(path, version) {
   return lines.length ? lines[lines.length - 1] : null;
 }
 
+// A shallow clone makes `git log -S` name the shallow boundary as the commit that introduced the
+// version, so every version would look brand new and the check would pass for the wrong reason.
+if (git('rev-parse', '--is-shallow-repository') === 'true') {
+  console.error('::error::shallow clone: cannot tell when the version landed. Check out with fetch-depth: 0.');
+  process.exit(1);
+}
+
 let failing = false;
 for (const p of packablePackages()) {
   const r = evaluateDrift({
