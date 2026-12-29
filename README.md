@@ -306,7 +306,7 @@ The performance impact of this library is minimal:
 ## Licensing
 
 Releases of this package are distributed under the **Reignite Source-Available License 1.0** — see
-[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) Reignite Software Performance. All rights
+[LICENSE](LICENSE) and [NOTICE](NOTICE). Copyright (c) 2019-2027 Reignite Software Performance. All rights
 reserved.
 
 - **Free** for development, local, test, QA, staging, evaluation, and proof-of-concept use.
@@ -321,6 +321,22 @@ reserved.
 Releases previously published under Apache-2.0 remain available under Apache-2.0 to anyone who
 received them. This package is an independent product of Reignite Software Performance and is not
 published, sponsored, or endorsed by Optimizely, Inc.
+
+## Releasing
+
+Versions are plain [SemVer](https://semver.org). The source of truth is `<Version>` in
+`src/Reignite.Optimizely.DotNetCounters/Reignite.Optimizely.DotNetCounters.csproj`; shared packaging
+metadata lives in `Directory.Build.props`.
+
+1. Bump `<Version>` and add a [CHANGELOG](docs/CHANGELOG.md) entry; merge to `main`.
+2. Tag the `main` commit `v<semver>` (for example `v1.2.0`). The tag must equal `<Version>`.
+3. The `Publish to NuGet` workflow tests, packs and, through OIDC trusted publishing, pushes. It
+   fails if the tag differs from the project version, the commit is not on `main`, or the version
+   already exists on (or is lower than the highest on) nuget.org. Run it manually with `push`
+   unchecked for a dry run.
+
+A weekly `NuGet drift check` workflow flags `main` being ahead of nuget.org for longer than
+`driftThresholdDays` in `scripts/release-config.json`. Run the script tests with `npm test`.
 
 ## Support
 

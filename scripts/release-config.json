@@ -1,0 +1,4 @@
+{
+  "driftThresholdDays": 7,
+  "minimumVersion": "1.2.0"
+}
