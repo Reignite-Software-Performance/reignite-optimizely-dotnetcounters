@@ -1,0 +1,46 @@
+<Project>
+
+  <!--
+    The ONE place packaging metadata lives. Every packable project in this repository inherits it;
+    scripts/check-packaging-metadata.mjs (run in CI) fails if a packable project would not, or if
+    a project re-declares a shared value. A project keeps only what is its own: PackageId,
+    Version (the semver source of truth), Description and its dependencies.
+
+    Licence terms are NOT changed here: PackageLicenseFile still points at the repository LICENSE
+    (Reignite Source-Available License 1.0), which each package packs from the repository root.
+  -->
+  <PropertyGroup>
+    <Authors>Reignite Software Performance</Authors>
+    <Company>Reignite Software Performance</Company>
+    <Copyright>Copyright (c) 2019-2027 Reignite Software Performance. All rights reserved.</Copyright>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageProjectUrl>https://reigniteperformance.com/Optimizely</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>optimizely;episerver;performance;counters;monitoring;application-insights;telemetry;reignite</PackageTags>
+    <RepositoryUrl>https://github.com/Reignite-Software-Performance/reignite-optimizely-dotnetcounters</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <!-- Symbols, SourceLink and reproducible builds -->
+  <PropertyGroup>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <!-- Normalised source paths only on CI, so local debugging keeps real paths. -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)packaging/icon.png" Pack="true" PackagePath="\" Visible="false" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

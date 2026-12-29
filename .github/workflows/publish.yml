@@ -33,6 +33,33 @@ jobs:
     environment: nuget        # must equal the Environment on the nuget.org policy
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the guard needs origin/main to prove the tag is on main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Unit-test the release scripts
+        run: node --test "test-scripts/**/*.test.mjs"
+
+      - name: Packaging metadata check
+        run: node scripts/check-packaging-metadata.mjs
+
+      # Fails unless: ref is v<semver> equal to the csproj <Version> of every expected package,
+      # the commit is an ancestor of origin/main, and the version is new on nuget.org and not
+      # lower than the highest published. Only enforced when actually publishing (tag push, or
+      # dispatch with push=true); a dry run still builds, packs and verifies.
+      - name: Release guard (tag = csproj version, on main, not already on nuget.org)
+        shell: bash
+        env:
+          PUBLISHING: ${{ github.event_name == 'push' || inputs.push }}
+        run: |
+          if [ "$PUBLISHING" = "true" ]; then
+            node scripts/check-release.mjs --ref "$GITHUB_REF" --expected "$EXPECTED_PACKAGES" --publishing
+          else
+            node scripts/check-release.mjs --ref "$GITHUB_REF" --expected "$EXPECTED_PACKAGES"
+          fi
 
       - uses: actions/setup-dotnet@v4
         with:
