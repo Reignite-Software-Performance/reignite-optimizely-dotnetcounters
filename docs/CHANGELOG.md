@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+### Changed
+- Versioning is now plain SemVer with the package `<Version>` as the single source of truth. Releases are tagged `v<semver>` and the publish workflow refuses a tag that differs from the project version.
+- Shared packaging metadata (authors, licence file, URLs, tags, symbols, SourceLink, deterministic CI builds) moved into one `Directory.Build.props`. Licence terms are unchanged.
+- Symbol packages (`.snupkg`) with SourceLink are now produced.
+
+### Added
+- Pre-publish guard: the tag must equal the project version, the commit must be on `main`, and the version must not already exist on or be lower than the highest on nuget.org.
+- Weekly NuGet drift check that flags `main` being ahead of nuget.org for more than the configured threshold (`scripts/release-config.json`).
+
+## [1.1.0]
+
+- Published to nuget.org. No detailed notes were kept for this release; see the git history.
+
 ## [1.0.0] - 2026-07-30
 
 ### Added
