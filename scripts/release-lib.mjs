@@ -109,7 +109,7 @@ export function evaluateDrift({ id, mainVersion, nugetVersions, versionSetAt, no
 }
 
 export const SHARED_PROPS = [
-  'Authors', 'Company', 'Copyright', 'PackageLicenseFile', 'PackageProjectUrl', 'PackageReadmeFile',
+  'Authors', 'Company', 'Copyright', 'PackageLicenseFile', 'PackageProjectUrl', 'PackageReadmeFile', 'PackageIcon',
   'PackageTags', 'RepositoryUrl', 'IncludeSymbols', 'SymbolPackageFormat', 'PublishRepositoryUrl',
   'EmbedUntrackedSources', 'Deterministic', 'ContinuousIntegrationBuild',
 ];
@@ -132,6 +132,41 @@ export function checkPackagingMetadata({ propsXml, projects }) {
     for (const p of OWN_PROPS) if (!hasProp(proj.xml, p)) errors.push(`${proj.path}: missing <${p}>`);
     for (const p of SHARED_PROPS) if (hasProp(proj.xml, p)) errors.push(`${proj.path}: re-declares shared <${p}>; set it in Directory.Build.props`);
     if (proj.hasPropsAncestor === false) errors.push(`${proj.path}: no Directory.Build.props in an ancestor directory`);
+  }
+  return errors;
+}
+
+/** Licence/copyright year range every Reignite copyright line must carry (Jeff 2026-12-28). */
+export const COPYRIGHT_YEARS = '2025-2027';
+export const YEAR_CHECKED_FILES = ['LICENSE', 'NOTICE', 'README.md', 'Directory.Build.props'];
+
+/** files: { name: text|null }. Every "Copyright (c) ... Reignite" line must carry exactly COPYRIGHT_YEARS; upstream (Apache) attribution lines never mention Reignite and are not touched. */
+export function checkCopyrightYears(files) {
+  const errors = [];
+  for (const name of YEAR_CHECKED_FILES) {
+    const text = files[name];
+    if (text == null) { errors.push(`${name}: missing`); continue; }
+    const lines = text.split(/\r?\n/).filter((l) => /Copyright \(c\)/i.test(l) && /Reignite/.test(l));
+    if (!lines.length) errors.push(`${name}: no "Copyright (c) ${COPYRIGHT_YEARS} Reignite ..." line`);
+    for (const l of lines) {
+      const ranges = l.match(/\b(?:19|20)\d{2}\s*[-\u2013]\s*(?:19|20)\d{2}\b/g) ?? [];
+      if (ranges.length !== 1 || ranges[0] !== COPYRIGHT_YEARS) errors.push(`${name}: copyright year range must be ${COPYRIGHT_YEARS}: ${l.trim()}`);
+    }
+  }
+  return errors;
+}
+
+/** Package icon: PackageIcon=icon.png in the shared props, packed at the nupkg root, a square PNG on disk. */
+export function checkPackageIcon(propsXml, iconBytes) {
+  const errors = [];
+  const xml = propsXml.replace(/<!--[\s\S]*?-->/g, '');
+  if (!/<PackageIcon>\s*icon\.png\s*<\/PackageIcon>/.test(xml)) errors.push('Directory.Build.props: <PackageIcon>icon.png</PackageIcon> is required');
+  if (!/<None\s+Include="[^"]*packaging[\\/]icon\.png"[^>]*Pack="true"[^>]*PackagePath="\\"/.test(xml)) errors.push('Directory.Build.props: packaging/icon.png must be packed at the package root (PackagePath="\\")');
+  if (!iconBytes) errors.push('packaging/icon.png is missing');
+  else if (iconBytes.length < 24 || iconBytes.readUInt32BE(0) !== 0x89504e47) errors.push('packaging/icon.png is not a PNG');
+  else {
+    const w = iconBytes.readUInt32BE(16), h = iconBytes.readUInt32BE(20);
+    if (w !== h || w < 128 || w > 1024) errors.push(`packaging/icon.png must be square, 128-1024 px (is ${w}x${h})`);
   }
   return errors;
 }
