@@ -24,7 +24,7 @@ jobs:
       - name: Release scripts tests and packaging metadata check
         if: matrix.config == 'net6.0'
         run: |
-          node --test test-scripts/
+          node --test "test-scripts/**/*.test.mjs"
           node scripts/check-packaging-metadata.mjs
 
       - name: Setup .NET

@@ -41,7 +41,7 @@ jobs:
           node-version: '20'
 
       - name: Unit-test the release scripts
-        run: node --test test-scripts/
+        run: node --test "test-scripts/**/*.test.mjs"
 
       - name: Packaging metadata check
         run: node scripts/check-packaging-metadata.mjs
